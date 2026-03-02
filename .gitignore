@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.env
+data/bookings.json
+data/tutors.json
+data/leads.json

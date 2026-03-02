@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Band 6 Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:           #f0f2f7;
+      --surface:      #ffffff;
+      --surface-2:    #f8f9fc;
+      --border:       #e4e8ef;
+      --border-light: #eff1f5;
+      --primary:      #3b6ff5;
+      --primary-dk:   #2855d0;
+      --primary-lt:   #e8effe;
+      --avail:        #dbeafe;
+      --avail-border: #3b6ff5;
+      --booked:       #1e3a8a;
+      --booked-lt:    #dbeafe;
+      --text:         #0f172a;
+      --text-2:       #475569;
+      --muted:        #94a3b8;
+      --danger:       #e03131;
+      --danger-lt:    #fff0f0;
+      --success:      #2f9e44;
+      --success-lt:   #ebfbee;
+      --warning:      #e67700;
+      --warning-lt:   #fff8e1;
+      --info:         #1971c2;
+      --info-lt:      #e7f5ff;
+      --sidebar-w:    220px;
+      --header-h:     58px;
+      --row-h:        48px;
+      --radius:       10px;
+      --radius-sm:    6px;
+      --shadow:       0 1px 4px rgba(15,23,42,.08), 0 4px 16px rgba(15,23,42,.04);
+      --shadow-md:    0 4px 24px rgba(15,23,42,.12), 0 1px 4px rgba(15,23,42,.06);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Header ─────────────────────────────────────────────────────────── */
+    header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      height: var(--header-h); display: flex; align-items: center;
+      padding: 0 20px; gap: 24px; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .logo { display: flex; align-items: center; gap: 8px; }
+    .logo-mark {
+      width: 28px; height: 28px; background: var(--primary); border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: .75rem; font-weight: 800; letter-spacing: -.5px;
+    }
+    .logo-name { font-size: .95rem; font-weight: 700; color: var(--text); }
+
+    nav { display: flex; gap: 2px; background: var(--bg); border-radius: 8px; padding: 3px; }
+    nav button {
+      border: none; background: transparent; cursor: pointer;
+      padding: 6px 16px; border-radius: 6px; font-size: .84rem; font-weight: 500;
+      color: var(--text-2); transition: background .15s, color .15s;
+    }
+    nav button.active { background: var(--surface); color: var(--primary); font-weight: 600; box-shadow: var(--shadow); }
+
+    .header-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+      padding: 5px 12px; border-radius: var(--radius-sm); font-size: .8rem;
+      color: var(--text-2); transition: background .15s, border-color .15s;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .icon-btn:hover { background: var(--surface-2); border-color: var(--primary); color: var(--primary); }
+
+    /* ─── Tabs ───────────────────────────────────────────────────────────── */
+    .tab { display: none; }
+    .tab.active { display: flex; flex-direction: column; min-height: calc(100vh - var(--header-h)); }
+    #tab-calendar { flex-direction: row; }
+
+    /* ─── Sidebar ─────────────────────────────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w); background: var(--surface);
+      border-right: 1px solid var(--border); overflow-y: auto; flex-shrink: 0;
+    }
+    .sidebar-section { padding: 20px 14px 8px; }
+    .sidebar-label {
+      font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .tutor-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      border: none; background: transparent; cursor: pointer;
+      padding: 9px 14px; font-size: .875rem; color: var(--text-2);
+      border-radius: var(--radius-sm); margin: 1px 0; transition: background .1s, color .1s;
+      text-align: left;
+    }
+    .tutor-btn:hover { background: var(--bg); color: var(--text); }
+    .tutor-btn.active { background: var(--primary-lt); color: var(--primary); font-weight: 600; }
+    .tutor-avatar {
+      width: 26px; height: 26px; border-radius: 50%; background: var(--primary-lt);
+      color: var(--primary); font-size: .68rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .tutor-btn.active .tutor-avatar { background: var(--primary); color: #fff; }
+
+    /* ─── Calendar area ───────────────────────────────────────────────────── */
+    .calendar-area { flex: 1; overflow: auto; padding: 28px; }
+    .cal-header-bar {
+      display: flex; align-items: flex-end; gap: 16px; margin-bottom: 18px;
+    }
+    .cal-tutor-name { font-size: 1.25rem; font-weight: 700; }
+    .cal-hint { font-size: .78rem; color: var(--muted); margin-bottom: 2px; }
+    .no-avail {
+      color: var(--muted); font-size: .9rem; padding: 60px 20px;
+      text-align: center; background: var(--surface); border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* Calendar grid */
+    .cal-scroll { overflow-x: auto; border-radius: var(--radius); box-shadow: var(--shadow); }
+    .cal-grid {
+      display: grid; grid-template-columns: 56px repeat(7, 1fr);
+      gap: 0; min-width: 700px; background: var(--border-light);
+      border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+    }
+    .cal-grid-header {
+      background: var(--surface-2); padding: 10px 6px;
+      font-size: .72rem; font-weight: 700; color: var(--text-2);
+      text-align: center; text-transform: uppercase; letter-spacing: .07em;
+      border-bottom: 1px solid var(--border);
+    }
+    .cal-time-col {
+      background: var(--surface); position: relative; border-right: 1px solid var(--border);
+    }
+    .time-label {
+      position: absolute; right: 8px; font-size: .68rem; color: var(--muted);
+      line-height: 1; transform: translateY(-50%);
+    }
+    .day-col-wrap {
+      background: var(--surface); position: relative; cursor: crosshair;
+      border-left: 1px solid var(--border-light);
+    }
+    .day-col-wrap:hover .add-hint { opacity: 1; }
+    .hour-line {
+      position: absolute; left: 0; right: 0;
+      border-top: 1px solid var(--border-light);
+    }
+    .hour-line.major { border-top-color: var(--border); }
+    .avail-band {
+      position: absolute; left: 0; right: 0;
+      background: var(--avail); border-left: 3px solid var(--avail-border);
+      pointer-events: none;
+    }
+    .add-hint {
+      position: absolute; top: 6px; right: 6px; opacity: 0;
+      font-size: .65rem; font-weight: 700; color: var(--primary);
+      background: var(--primary-lt); border-radius: 4px; padding: 2px 5px;
+      pointer-events: none; transition: opacity .15s; z-index: 5;
+    }
+    .booking-card {
+      position: absolute; left: 4px; right: 4px; z-index: 2;
+      background: var(--booked); color: #fff; border-radius: 6px;
+      padding: 5px 7px; font-size: .72rem; line-height: 1.35;
+      cursor: pointer; overflow: hidden;
+      box-shadow: 0 2px 8px rgba(30,58,138,.25);
+      transition: transform .1s, box-shadow .1s;
+    }
+    .booking-card:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(30,58,138,.35); }
+    .booking-card .bc-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .booking-card .bc-subj { opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .booking-card .bc-time { opacity: .65; font-size: .65rem; }
+
+    /* ─── Leads tab ───────────────────────────────────────────────────────── */
+    #tab-leads { padding: 28px; gap: 28px; }
+    .section-block { display: flex; flex-direction: column; gap: 12px; }
+    .section-header { display: flex; align-items: center; gap: 10px; }
+    .section-header h2 { font-size: 1rem; font-weight: 700; }
+    .badge {
+      background: var(--border); color: var(--text-2); font-size: .7rem;
+      font-weight: 700; border-radius: 99px; padding: 2px 9px; min-width: 22px; text-align: center;
+    }
+    .badge.has-items { background: var(--primary-lt); color: var(--primary); }
+
+    .leads-table-wrap {
+      background: var(--surface); border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: .855rem; }
+    thead th {
+      text-align: left; padding: 11px 16px; font-size: .7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .07em; color: var(--muted);
+      background: var(--surface-2); border-bottom: 1px solid var(--border);
+    }
+    tbody tr { border-bottom: 1px solid var(--border-light); transition: background .1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-2); }
+    tbody td { padding: 11px 16px; vertical-align: middle; }
+    td.name-cell { font-weight: 600; }
+    td.avail-cell { max-width: 150px; color: var(--text-2); font-size: .82rem; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: .7rem; font-weight: 700; border-radius: 99px; padding: 3px 9px;
+    }
+    .pill::before { content:''; width:5px; height:5px; border-radius:50%; background:currentColor; }
+    .pill.pending        { background: var(--warning-lt); color: var(--warning); }
+    .pill.pending_tutor  { background: var(--info-lt);    color: var(--info); }
+    .pill.no_match       { background: var(--danger-lt);  color: var(--danger); }
+    .pill.matched        { background: var(--success-lt); color: var(--success); }
+    .pill.non_converted  { background: var(--bg);         color: var(--muted); }
+
+    .chip {
+      display: inline-block; font-size: .72rem; font-weight: 500;
+      background: var(--info-lt); color: var(--info);
+      border-radius: var(--radius-sm); padding: 3px 9px;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none; cursor: pointer; border-radius: var(--radius-sm);
+      padding: 6px 13px; font-size: .8rem; font-weight: 600;
+      transition: opacity .15s, transform .1s; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover { opacity: .85; transform: translateY(-1px); }
+    .btn:active { transform: none; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-ghost   { background: var(--primary-lt); color: var(--primary); }
+    .btn-danger  { background: var(--danger-lt); color: var(--danger); }
+    .btn-success { background: var(--success-lt); color: var(--success); }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    .empty-msg {
+      text-align: center; padding: 36px 20px; color: var(--muted); font-size: .875rem;
+      background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+
+    /* ─── Modals ─────────────────────────────────────────────────────────── */
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(15,23,42,.5); backdrop-filter: blur(2px);
+      z-index: 300; align-items: center; justify-content: center;
+    }
+    .overlay.open { display: flex; animation: fadeIn .15s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal {
+      background: var(--surface); border-radius: 14px;
+      width: 440px; max-width: 95vw; max-height: 92vh;
+      display: flex; flex-direction: column;
+      box-shadow: 0 24px 64px rgba(15,23,42,.2), 0 4px 16px rgba(15,23,42,.1);
+      animation: slideUp .18s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(10px); opacity:.6; } to { transform:none; opacity:1; } }
+    .modal-head {
+      padding: 20px 22px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head h3 { font-size: 1rem; font-weight: 700; }
+    .modal-x {
+      border: none; background: var(--bg); cursor: pointer; width: 28px; height: 28px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      color: var(--text-2); font-size: .9rem; transition: background .15s;
+    }
+    .modal-x:hover { background: var(--border); }
+    .modal-body { padding: 18px 22px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 14px 22px; border-top: 1px solid var(--border);
+      display: flex; gap: 8px; align-items: center;
+    }
+    .modal-foot .spacer { flex: 1; }
+    .modal-err {
+      background: var(--danger-lt); color: var(--danger); border-radius: var(--radius-sm);
+      padding: 9px 13px; font-size: .82rem; margin-bottom: 14px; display: none;
+      border-left: 3px solid var(--danger);
+    }
+    .modal-err.show { display: block; }
+
+    /* Form fields */
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { display: block; font-size: .78rem; font-weight: 600; margin-bottom: 5px; color: var(--text); }
+    .field input, .field select {
+      width: 100%; padding: 9px 12px; border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); font-size: .875rem; color: var(--text);
+      background: var(--surface); transition: border-color .15s, box-shadow .15s;
+      appearance: none;
+    }
+    .field input:focus, .field select:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59,111,245,.12);
+    }
+    .field input[readonly] { background: var(--surface-2); color: var(--text-2); cursor: default; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Candidate rows in assign modal */
+    .cand-row {
+      border: 2px solid var(--border); border-radius: var(--radius-sm);
+      padding: 11px 14px; margin-bottom: 8px; cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .cand-row:last-child { margin-bottom: 0; }
+    .cand-row:hover { border-color: var(--primary); background: var(--primary-lt); }
+    .cand-row.selected { border-color: var(--primary); background: var(--primary-lt); }
+    .cand-name { font-weight: 700; font-size: .9rem; }
+    .cand-time { font-size: .8rem; color: var(--text-2); margin-top: 2px; }
+
+    .loading { color: var(--muted); font-size: .875rem; padding: 50px; text-align: center; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">B6</div>
+    <span class="logo-name">Band 6 Tutoring</span>
+  </div>
+  <nav>
+    <button class="active" onclick="showTab('calendar')">Calendars</button>
+    <button onclick="showTab('leads')">Leads</button>
+  </nav>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="refreshCalendar()">↻ Refresh</button>
+  </div>
+</header>
+
+<!-- ── Calendar ─────────────────────────────────────────────────────── -->
+<div id="tab-calendar" class="tab active">
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Tutors</div>
+    </div>
+    <div id="tutor-list"><div class="loading" style="padding:20px;font-size:.8rem">Loading…</div></div>
+  </div>
+  <div class="calendar-area">
+    <div id="calendar-content"><div class="loading">Select a tutor from the sidebar</div></div>
+  </div>
+</div>
+
+<!-- ── Leads ─────────────────────────────────────────────────────────── -->
+<div id="tab-leads" class="tab">
+  <div class="section-block">
+    <div class="section-header">
+      <h2>Awaiting Action</h2>
+      <span class="badge" id="awaiting-count">0</span>
+    </div>
+    <div id="awaiting-table"></div>
+  </div>
+  <div class="section-block">
+    <div class="section-header">
+      <h2>Matched</h2>
+      <span class="badge" id="matched-count">0</span>
+    </div>
+    <div id="matched-table"></div>
+  </div>
+  <div class="section-block">
+    <div class="section-header">
+      <h2>Non-Converted</h2>
+      <span class="badge" id="nc-count">0</span>
+    </div>
+    <div id="nc-table"></div>
+  </div>
+</div>
+
+<!-- ── Booking modal (add / edit) ─────────────────────────────────────── -->
+<div class="overlay" id="booking-overlay" onclick="overlayClick(event,'booking-overlay')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="bm-title">Add Booking</h3>
+      <button class="modal-x" onclick="closeOverlay('booking-overlay')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-err" id="bm-err"></div>
+      <div class="field">
+        <label>Tutor</label>
+        <input id="bk-tutor" type="text" readonly>
+      </div>
+      <div class="field">
+        <label>Student Name</label>
+        <input id="bk-student" type="text" placeholder="e.g. Will Atkinson">
+      </div>
+      <div class="field">
+        <label>Subject</label>
+        <select id="bk-subject"></select>
+      </div>
+      <div class="field">
+        <label>Day</label>
+        <select id="bk-day">
+          <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+          <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Start Time</label>
+          <input id="bk-start" type="time" step="900">
+        </div>
+        <div class="field">
+          <label>End Time</label>
+          <input id="bk-end" type="time" step="900">
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger" id="bm-delete" style="display:none" onclick="deleteBooking()">Delete</button>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost" onclick="closeOverlay('booking-overlay')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBooking()">Save Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Assign modal (leads) ───────────────────────────────────────────── -->
+<div class="overlay" id="assign-overlay" onclick="overlayClick(event,'assign-overlay')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Assign Tutor</h3>
+      <button class="modal-x" onclick="closeOverlay('assign-overlay')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--surface-2);border-radius:var(--radius-sm);padding:11px 14px;margin-bottom:16px;font-size:.84rem;color:var(--text-2)" id="assign-student-info"></div>
+      <div class="modal-err" id="assign-err"></div>
+      <div id="candidate-list"></div>
+    </div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn btn-ghost" onclick="closeOverlay('assign-overlay')">Cancel</button>
+      <button class="btn btn-primary" id="assign-confirm-btn" onclick="confirmAssign()" disabled>
+        Confirm &amp; Notify Tutor
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ── Constants ──────────────────────────────────────────────────────────────
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const HOUR_START = 9, HOUR_END = 22, ROW_H = 48;
+
+// Booking data store keyed by id (populated on each render)
+const _bookings = {};
+
+// ── Utilities ──────────────────────────────────────────────────────────────
+const toMins = t => { const [h,m]=t.split(':').map(Number); return h*60+m; };
+const toTime = m => `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+const toPx   = t => (toMins(t) - HOUR_START*60) / 60 * ROW_H;
+function fmt12(t) {
+  const [h,m] = t.split(':').map(Number);
+  return `${h%12||12}${m?':'+String(m).padStart(2,'0'):''}${h<12?'am':'pm'}`;
+}
+function fmtDate(iso) {
+  return new Date(iso).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
+}
+function esc(s) {
+  return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function initials(name) {
+  return name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+}
+const STATUS_LABEL = {
+  pending:'Pending', pending_tutor:'Awaiting Tutor',
+  matched:'Matched', no_match:'No Match', non_converted:'Non-Converted'
+};
+
+// ── Tab switching ──────────────────────────────────────────────────────────
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach((b,i) =>
+    b.classList.toggle('active', ['calendar','leads'][i] === name));
+  document.getElementById(`tab-${name}`).classList.add('active');
+  if (name === 'leads') loadLeads();
+}
+
+// ── Overlay helpers ────────────────────────────────────────────────────────
+function openOverlay(id)  { document.getElementById(id).classList.add('open'); }
+function closeOverlay(id) { document.getElementById(id).classList.remove('open'); }
+function overlayClick(e, id) { if (e.target.id === id) closeOverlay(id); }
+
+// ── Calendar state ─────────────────────────────────────────────────────────
+let allTutors = [], currentIdx = 0, editingId = null;
+
+async function loadTutors() {
+  const res = await fetch('/api/tutors');
+  allTutors = await res.json();
+  buildSidebar();
+  selectTutor(Math.min(currentIdx, allTutors.length - 1));
+}
+
+function buildSidebar() {
+  const list = document.getElementById('tutor-list');
+  list.innerHTML = '';
+  allTutors.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'tutor-btn';
+    btn.innerHTML = `<span class="tutor-avatar">${initials(t.name)}</span>${esc(t.name)}`;
+    btn.onclick = () => selectTutor(i);
+    list.appendChild(btn);
+  });
+}
+
+function selectTutor(idx) {
+  currentIdx = idx;
+  document.querySelectorAll('.tutor-btn').forEach((b,i) => b.classList.toggle('active', i === idx));
+  renderCalendar(allTutors[idx]);
+}
+
+async function refreshCalendar() { await loadTutors(); }
+
+// ── Render calendar ────────────────────────────────────────────────────────
+function renderCalendar(tutor) {
+  const content = document.getElementById('calendar-content');
+  if (!tutor.availability?.length) {
+    content.innerHTML = `
+      <div class="cal-header-bar"><div class="cal-tutor-name">${esc(tutor.name)}</div></div>
+      <div class="no-avail">No availability set for ${esc(tutor.name)} yet.</div>`;
+    return;
+  }
+
+  // Index booking data for this tutor
+  const availByDay = {}, bookByDay = {};
+  for (const w of tutor.availability) (availByDay[w.day] ??= []).push(w);
+  for (const b of (tutor.bookings ?? [])) {
+    _bookings[b.id] = b;  // store for edit lookup
+    (bookByDay[b.day] ??= []).push(b);
+  }
+
+  const colH = (HOUR_END - HOUR_START) * ROW_H;
+
+  // Build HTML
+  let g = '';
+
+  // Corner + day headers
+  g += `<div class="cal-grid-header"></div>`;
+  DAYS.forEach(d => g += `<div class="cal-grid-header">${d.slice(0,3)}</div>`);
+
+  // Time column
+  g += `<div class="cal-time-col" style="height:${colH}px">`;
+  for (let hr = HOUR_START; hr < HOUR_END; hr++) {
+    const top = (hr - HOUR_START) * ROW_H;
+    g += `<div class="time-label" style="top:${top}px">${fmt12(`${hr}:00`)}</div>`;
+    g += `<div class="hour-line ${hr%2===0?'major':''}" style="top:${top}px"></div>`;
+  }
+  g += `</div>`;
+
+  // Day columns
+  DAYS.forEach(day => {
+    const avails = availByDay[day] ?? [];
+    const books  = bookByDay[day]  ?? [];
+
+    g += `<div class="day-col-wrap" style="height:${colH}px"
+            data-day="${day}" data-tutor="${esc(tutor.name)}"
+            onclick="calClick(event,this)">`;
+    if (avails.length) g += `<div class="add-hint">+ add</div>`;
+
+    // Hour lines
+    for (let hr = HOUR_START; hr < HOUR_END; hr++) {
+      const top = (hr - HOUR_START) * ROW_H;
+      g += `<div class="hour-line ${hr%2===0?'major':''}" style="top:${top}px"></div>`;
+    }
+
+    // Availability bands
+    avails.forEach(w => {
+      const top = toPx(w.startTime), h = toPx(w.endTime) - top;
+      if (h > 0) g += `<div class="avail-band" style="top:${top}px;height:${h}px"></div>`;
+    });
+
+    // Booking cards
+    books.forEach(b => {
+      const top = toPx(b.startTime), h = Math.max(toPx(b.endTime) - top, 30);
+      g += `<div class="booking-card" style="top:${top}px;height:${h}px"
+              data-id="${b.id}" onclick="event.stopPropagation();openEditBooking('${b.id}')">
+        <div class="bc-name">${esc(b.studentName)}</div>
+        ${h > 36 ? `<div class="bc-subj">${esc(b.subject)}</div>` : ''}
+        ${h > 52 ? `<div class="bc-time">${fmt12(b.startTime)}–${fmt12(b.endTime)}</div>` : ''}
+      </div>`;
+    });
+
+    g += `</div>`;
+  });
+
+  content.innerHTML = `
+    <div class="cal-header-bar">
+      <div>
+        <div class="cal-tutor-name">${esc(tutor.name)}</div>
+        <div class="cal-hint">Click an available slot to add a booking · Click a card to edit</div>
+      </div>
+    </div>
+    <div class="cal-scroll"><div class="cal-grid">${g}</div></div>`;
+
+  // Cache subjects for dropdown
+  window._subjects = tutor.subjects ?? [];
+}
+
+// ── Calendar click → add booking ───────────────────────────────────────────
+function calClick(e, col) {
+  const day = col.dataset.day, tutorName = col.dataset.tutor;
+  const y = e.clientY - col.getBoundingClientRect().top;
+  const mins = HOUR_START*60 + Math.round(y / ROW_H * 60 / 15) * 15;
+  const start = Math.min(Math.max(mins, HOUR_START*60), (HOUR_END-1)*60);
+  const end   = Math.min(start + 60, HOUR_END*60);
+  openAddBooking(tutorName, day, toTime(start), toTime(end));
+}
+
+function openAddBooking(tutorName, day, start, end) {
+  editingId = null;
+  document.getElementById('bm-title').textContent = 'Add Booking';
+  document.getElementById('bm-delete').style.display = 'none';
+  document.getElementById('bm-err').classList.remove('show');
+  document.getElementById('bk-tutor').value   = tutorName;
+  document.getElementById('bk-student').value = '';
+  document.getElementById('bk-day').value     = day;
+  document.getElementById('bk-start').value   = start;
+  document.getElementById('bk-end').value     = end;
+  fillSubjects(window._subjects, '');
+  openOverlay('booking-overlay');
+  setTimeout(() => document.getElementById('bk-student').focus(), 60);
+}
+
+function openEditBooking(id) {
+  const b = _bookings[id];
+  if (!b) return;
+  editingId = id;
+  document.getElementById('bm-title').textContent = 'Edit Booking';
+  document.getElementById('bm-delete').style.display = 'block';
+  document.getElementById('bm-err').classList.remove('show');
+  document.getElementById('bk-tutor').value   = b.tutorName;
+  document.getElementById('bk-student').value = b.studentName;
+  document.getElementById('bk-day').value     = b.day;
+  document.getElementById('bk-start').value   = b.startTime;
+  document.getElementById('bk-end').value     = b.endTime;
+  fillSubjects(window._subjects, b.subject);
+  openOverlay('booking-overlay');
+}
+
+function fillSubjects(subjects, selected) {
+  const list = subjects?.length ? subjects : ['Tutoring'];
+  const opts = list.map(s => `<option value="${esc(s)}"${s===selected?' selected':''}>${esc(s)}</option>`).join('');
+  const extra = selected && !list.includes(selected)
+    ? `<option value="${esc(selected)}" selected>${esc(selected)}</option>` : '';
+  document.getElementById('bk-subject').innerHTML = opts + extra;
+}
+
+async function saveBooking() {
+  const err = document.getElementById('bm-err');
+  err.classList.remove('show');
+
+  const tutorName   = document.getElementById('bk-tutor').value;
+  const studentName = document.getElementById('bk-student').value.trim();
+  const subject     = document.getElementById('bk-subject').value;
+  const day         = document.getElementById('bk-day').value;
+  const startTime   = document.getElementById('bk-start').value;
+  const endTime     = document.getElementById('bk-end').value;
+
+  if (!studentName)  { showErr(err, 'Student name is required.'); return; }
+  if (!startTime || !endTime) { showErr(err, 'Start and end times are required.'); return; }
+  if (toMins(endTime) <= toMins(startTime)) { showErr(err, 'End time must be after start time.'); return; }
+
+  const body = { tutorName, studentName, subject: subject||'Tutoring', day, startTime, endTime };
+  const url  = editingId ? `/api/bookings/${editingId}` : '/api/bookings';
+  const res  = await fetch(url, {
+    method: editingId ? 'PATCH' : 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+  if (res.status === 409) { showErr(err, 'That slot is already booked for this tutor.'); return; }
+  if (!res.ok) { showErr(err, 'Something went wrong — please try again.'); return; }
+
+  closeOverlay('booking-overlay');
+  await loadTutors();
+}
+
+async function deleteBooking() {
+  if (!editingId) return;
+  const res = await fetch(`/api/bookings/${editingId}`, { method: 'DELETE' });
+  if (res.ok) { closeOverlay('booking-overlay'); await loadTutors(); }
+}
+
+function showErr(el, msg) { el.textContent = msg; el.classList.add('show'); }
+
+// ── Leads ──────────────────────────────────────────────────────────────────
+let allLeads = [];
+
+async function loadLeads() {
+  const res = await fetch('/api/leads');
+  allLeads = await res.json();
+  renderLeads();
+}
+
+function renderLeads() {
+  const awaiting = allLeads.filter(l => ['pending','no_match','pending_tutor'].includes(l.status));
+  const matched  = allLeads.filter(l => l.status === 'matched');
+  const nc       = allLeads.filter(l => l.status === 'non_converted');
+
+  setBadge('awaiting-count', awaiting.length);
+  setBadge('matched-count',  matched.length);
+  setBadge('nc-count',       nc.length);
+
+  document.getElementById('awaiting-table').innerHTML = leadsTable(awaiting, 'awaiting');
+  document.getElementById('matched-table').innerHTML  = leadsTable(matched,  'matched');
+  document.getElementById('nc-table').innerHTML       = leadsTable(nc,       'nc');
+}
+
+function setBadge(id, n) {
+  const el = document.getElementById(id);
+  el.textContent = n;
+  el.classList.toggle('has-items', n > 0);
+}
+
+function leadsTable(leads, section) {
+  if (!leads.length) {
+    const m = { awaiting:'No leads awaiting action.', matched:'No matched leads yet.', nc:'No non-converted leads.' };
+    return `<div class="empty-msg">${m[section]}</div>`;
+  }
+  const rows = leads.map(l => `<tr>
+    <td class="name-cell">${esc(l.studentName)}</td>
+    <td><a href="mailto:${esc(l.studentEmail)}" style="color:var(--primary);text-decoration:none">${esc(l.studentEmail)}</a></td>
+    <td style="color:var(--text-2)">${esc(l.yearLevel)}</td>
+    <td>${(l.subjects||[]).map(esc).join(', ')}</td>
+    <td style="color:var(--text-2)">${esc(l.mode)}</td>
+    <td class="avail-cell">${esc(l.availabilityRaw)}</td>
+    <td style="color:var(--text-2);white-space:nowrap">${fmtDate(l.submittedAt)}</td>
+    <td><span class="pill ${l.status}">${STATUS_LABEL[l.status]??l.status}</span></td>
+    <td>${actionCell(l, section)}</td>
+  </tr>`).join('');
+
+  return `<div class="leads-table-wrap"><table>
+    <thead><tr>
+      <th>Name</th><th>Email</th><th>Year</th><th>Subject(s)</th>
+      <th>Mode</th><th>Availability</th><th>Date</th><th>Status</th><th></th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+}
+
+function actionCell(l, section) {
+  const btns = [];
+
+  // Context-specific info chips
+  if (l.status === 'pending_tutor')
+    btns.push(`<span class="chip">${esc(l.assignedTutor)} · ${esc(l.assignedDay)} ${esc(l.assignedStartTime)}–${esc(l.assignedEndTime)}</span>`);
+  if (l.status === 'matched' && l.matchedTutor)
+    btns.push(`<span class="chip">${esc(l.matchedTutor)} · ${esc(l.matchedDay)} ${esc(l.matchedStartTime)}–${esc(l.matchedEndTime)}</span>`);
+
+  // Assign button (only when candidates exist)
+  if (section === 'awaiting' && l.status === 'pending' && l.candidates?.length)
+    btns.push(`<button class="btn btn-ghost" onclick="openAssign('${l.id}')">Assign →</button>`);
+
+  // Move-to buttons — one for each section the lead is NOT currently in
+  if (section !== 'matched')
+    btns.push(`<button class="btn btn-success" onclick="setLeadStatus('${l.id}','matched')">✓ Matched</button>`);
+  if (section !== 'awaiting')
+    btns.push(`<button class="btn btn-ghost" onclick="setLeadStatus('${l.id}','pending')">↩ Awaiting</button>`);
+  if (section !== 'nc')
+    btns.push(`<button class="btn btn-danger" onclick="setLeadStatus('${l.id}','non_converted')">✕ Non-Conv.</button>`);
+
+  return `<div class="btn-row">${btns.join('')}</div>`;
+}
+
+async function setLeadStatus(id, status) {
+  await fetch(`/api/leads/${id}`, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  });
+  await loadLeads();
+}
+
+// ── Assign modal ───────────────────────────────────────────────────────────
+let assignLeadId = null, selectedCand = null;
+
+function openAssign(leadId) {
+  const lead = allLeads.find(l => l.id === leadId);
+  if (!lead) return;
+  assignLeadId = leadId; selectedCand = null;
+
+  document.getElementById('assign-student-info').textContent =
+    `${lead.studentName} · ${lead.yearLevel} · ${(lead.subjects||[]).join(', ')} · ${lead.availabilityRaw}`;
+  document.getElementById('assign-err').classList.remove('show');
+  document.getElementById('assign-confirm-btn').disabled = true;
+
+  const list = document.getElementById('candidate-list');
+  list._cands = lead.candidates || [];
+  list.innerHTML = list._cands.map((c,i) => `
+    <div class="cand-row" id="cand-${i}" onclick="pickCand(${i})">
+      <div class="cand-name">${esc(c.tutorName)}</div>
+      <div class="cand-time">${esc(c.day)} &nbsp;${esc(c.startTime)}–${esc(c.endTime)}</div>
+    </div>`).join('') || '<p style="color:var(--muted);font-size:.875rem">No candidates found.</p>';
+
+  openOverlay('assign-overlay');
+}
+
+function pickCand(idx) {
+  document.querySelectorAll('.cand-row').forEach((r,i) => r.classList.toggle('selected', i===idx));
+  selectedCand = document.getElementById('candidate-list')._cands[idx];
+  document.getElementById('assign-confirm-btn').disabled = false;
+}
+
+async function confirmAssign() {
+  if (!assignLeadId || !selectedCand) return;
+  const err = document.getElementById('assign-err');
+  err.classList.remove('show');
+
+  const res = await fetch(`/api/leads/${assignLeadId}/assign`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      tutorName:  selectedCand.tutorName, tutorEmail: selectedCand.tutorEmail,
+      day: selectedCand.day, startTime: selectedCand.startTime, endTime: selectedCand.endTime,
+    }),
+  });
+
+  if (res.status === 409) { showErr(err, `${selectedCand.tutorName} is no longer free at that time.`); return; }
+  if (!res.ok) { showErr(err, 'Something went wrong.'); return; }
+  closeOverlay('assign-overlay');
+  await loadLeads();
+}
+
+// ── Auto-refresh calendar every 60s ───────────────────────────────────────
+setInterval(() => {
+  if (document.getElementById('tab-calendar').classList.contains('active')) loadTutors();
+}, 60_000);
+
+// ── Init ───────────────────────────────────────────────────────────────────
+loadTutors();
+</script>
+</body>
+</html>

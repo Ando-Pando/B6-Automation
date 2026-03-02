@@ -1,0 +1,35 @@
+[
+  {
+    "name": "Jane Smith",
+    "email": "jane@example.com",
+    "subjects": ["English", "History"],
+    "mode": "Both",
+    "availability": [
+      { "day": "Monday",    "startTime": "15:00", "endTime": "19:00" },
+      { "day": "Wednesday", "startTime": "15:00", "endTime": "19:00" },
+      { "day": "Thursday",  "startTime": "15:00", "endTime": "19:00" }
+    ]
+  },
+  {
+    "name": "Tom Nguyen",
+    "email": "tom@example.com",
+    "subjects": ["Maths", "Physics", "Chemistry"],
+    "mode": "Online",
+    "availability": [
+      { "day": "Tuesday",  "startTime": "16:00", "endTime": "20:00" },
+      { "day": "Thursday", "startTime": "16:00", "endTime": "20:00" },
+      { "day": "Saturday", "startTime": "09:00", "endTime": "13:00" }
+    ]
+  },
+  {
+    "name": "Sarah Lee",
+    "email": "sarah@example.com",
+    "subjects": ["Biology", "Chemistry"],
+    "mode": "In-Person",
+    "availability": [
+      { "day": "Monday",   "startTime": "15:00", "endTime": "18:00" },
+      { "day": "Friday",   "startTime": "15:00", "endTime": "18:00" },
+      { "day": "Saturday", "startTime": "10:00", "endTime": "14:00" }
+    ]
+  }
+]
