@@ -1,0 +1,130 @@
+[
+  {
+    "name": "Anderton S",
+    "email": "placeholder@band6.com",
+    "subjects": ["English Advanced", "Mathematics Advanced", "Extension 1 Maths", "Extension 2 Maths", "Physics", "Economics"],
+    "mode": "Both",
+    "availability": []
+  },
+  {
+    "name": "Sam Walton",
+    "email": "placeholder@band6.com",
+    "subjects": ["English Advanced", "Extension 1 Maths", "Mathematics Advanced", "Chemistry", "Biology", "French Continuers", "French Extension"],
+    "mode": "Online",
+    "availability": [
+      { "day": "Monday",    "startTime": "18:00", "endTime": "22:00" },
+      { "day": "Tuesday",   "startTime": "19:00", "endTime": "22:00" },
+      { "day": "Wednesday", "startTime": "18:00", "endTime": "22:00" },
+      { "day": "Thursday",  "startTime": "14:00", "endTime": "22:00" },
+      { "day": "Friday",    "startTime": "19:00", "endTime": "22:00" },
+      { "day": "Sunday",    "startTime": "09:00", "endTime": "22:00" }
+    ]
+  },
+  {
+    "name": "Amelie Potts",
+    "email": "placeholder@band6.com",
+    "subjects": ["English Advanced", "Mathematics Advanced", "Extension 1 Maths", "Chemistry", "Physics"],
+    "mode": "Both",
+    "availability": [
+      { "day": "Thursday", "startTime": "17:00", "endTime": "19:00" },
+      { "day": "Friday",   "startTime": "16:00", "endTime": "19:00" },
+      { "day": "Sunday",   "startTime": "17:00", "endTime": "20:00" }
+    ]
+  },
+  {
+    "name": "Jamie Gandhi",
+    "email": "placeholder@band6.com",
+    "subjects": ["English Advanced", "Mathematics Advanced", "Business Studies", "Chemistry"],
+    "mode": "Both",
+    "availability": [
+      { "day": "Monday",    "startTime": "14:00", "endTime": "15:30" },
+      { "day": "Monday",    "startTime": "21:00", "endTime": "22:00" },
+      { "day": "Tuesday",   "startTime": "18:00", "endTime": "22:00" },
+      { "day": "Wednesday", "startTime": "14:30", "endTime": "18:00" },
+      { "day": "Wednesday", "startTime": "21:00", "endTime": "22:00" },
+      { "day": "Thursday",  "startTime": "14:00", "endTime": "16:00" },
+      { "day": "Thursday",  "startTime": "19:00", "endTime": "22:00" },
+      { "day": "Friday",    "startTime": "14:00", "endTime": "19:00" },
+      { "day": "Saturday",  "startTime": "09:00", "endTime": "15:00" },
+      { "day": "Sunday",    "startTime": "09:00", "endTime": "22:00" }
+    ]
+  },
+  {
+    "name": "Ethan Wu",
+    "email": "placeholder@band6.com",
+    "subjects": ["Business Studies", "Design and Technology", "Visual Arts", "Ancient History"],
+    "mode": "Both",
+    "availability": [
+      { "day": "Tuesday",  "startTime": "19:00", "endTime": "21:00" },
+      { "day": "Thursday", "startTime": "14:00", "endTime": "21:00" },
+      { "day": "Friday",   "startTime": "14:00", "endTime": "21:00" },
+      { "day": "Saturday", "startTime": "17:00", "endTime": "21:00" },
+      { "day": "Sunday",   "startTime": "09:00", "endTime": "11:00" }
+    ]
+  },
+  {
+    "name": "George S",
+    "email": "placeholder@band6.com",
+    "subjects": ["English Advanced", "English Extension 1", "Modern History", "Economics"],
+    "mode": "Both",
+    "availability": []
+  },
+  {
+    "name": "Oscar D",
+    "email": "placeholder@band6.com",
+    "subjects": ["Standard Maths", "Drama", "Business Studies"],
+    "mode": "Online",
+    "availability": []
+  },
+  {
+    "name": "Byron B",
+    "email": "placeholder@band6.com",
+    "subjects": ["Earth and Environmental Science", "Standard Maths", "Visual Arts"],
+    "mode": "Both",
+    "availability": []
+  },
+  {
+    "name": "Kai T",
+    "email": "placeholder@band6.com",
+    "subjects": ["Standard Maths", "Business Studies"],
+    "mode": "Both",
+    "availability": []
+  },
+  {
+    "name": "Miles Kingdom",
+    "email": "placeholder@band6.com",
+    "subjects": ["Standard Maths", "Modern History"],
+    "mode": "Both",
+    "availability": [
+      { "day": "Tuesday",  "startTime": "14:00", "endTime": "22:00" },
+      { "day": "Thursday", "startTime": "14:00", "endTime": "22:00" },
+      { "day": "Friday",   "startTime": "14:00", "endTime": "20:00" },
+      { "day": "Saturday", "startTime": "09:00", "endTime": "14:00" },
+      { "day": "Sunday",   "startTime": "09:00", "endTime": "16:00" }
+    ]
+  },
+  {
+    "name": "Ethan B",
+    "email": "placeholder@band6.com",
+    "subjects": ["Geography", "Modern History", "Ancient History", "English Extension 1"],
+    "mode": "Both",
+    "availability": [],
+    "atar": 98.75,
+    "degree": "Bachelor of Commerce and Law at UNSW",
+    "stateRanks": ["Ancient History (8th)"]
+  },
+  {
+    "name": "Joshua Chu",
+    "email": "placeholder@band6.com",
+    "subjects": ["English Advanced", "Mathematics Advanced"],
+    "mode": "Both",
+    "availability": [
+      { "day": "Monday",    "startTime": "14:00", "endTime": "16:00" },
+      { "day": "Wednesday", "startTime": "14:00", "endTime": "19:00" },
+      { "day": "Thursday",  "startTime": "14:00", "endTime": "19:00" },
+      { "day": "Friday",    "startTime": "16:00", "endTime": "19:00" },
+      { "day": "Saturday",  "startTime": "09:00", "endTime": "15:00" },
+      { "day": "Sunday",    "startTime": "19:00", "endTime": "21:00" }
+    ]
+  }
+]
